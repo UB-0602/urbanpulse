@@ -11,7 +11,11 @@ from app.config import settings
 
 logger = logging.getLogger(__name__)
 
-CACHE_DIR = Path("/app/data/cache")
+def _default_cache_dir() -> Path:
+    """Return /app/data/cache in Docker, or repo data/cache locally/in CI."""
+    if Path("/app/data").exists():
+        return Path("/app/data/cache")
+    return Path(__file__).resolve().parents[4] / "data" / "cache"
 
 
 class DEMIngester:
@@ -20,7 +24,7 @@ class DEMIngester:
     def __init__(
         self,
         bbox: tuple[float, float, float, float],
-        cache_dir: str = "/app/data/cache",
+        cache_dir: Optional[str] = None,
         resolution_m: float = 10.0,
     ):
         """
@@ -32,7 +36,7 @@ class DEMIngester:
             resolution_m: Target resolution in meters
         """
         self.north, self.south, self.east, self.west = bbox
-        self.cache_dir = Path(cache_dir)
+        self.cache_dir = Path(cache_dir) if cache_dir else _default_cache_dir()
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.resolution_m = resolution_m
         self.dem_path = self.cache_dir / "dem_10m.tif"

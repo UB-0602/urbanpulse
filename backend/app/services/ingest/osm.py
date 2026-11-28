@@ -19,7 +19,14 @@ from app.models.city import RoadSegment, Building, Waterway, DrainageFeature
 
 logger = logging.getLogger(__name__)
 
-CACHE_DIR = Path("/app/data/cache")
+def _get_cache_dir() -> Path:
+    """Return /app/data/cache in Docker, or repo data/cache locally/in CI."""
+    if Path("/app/data").exists():
+        p = Path("/app/data/cache")
+    else:
+        p = Path(__file__).resolve().parents[4] / "data" / "cache"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
 
 
 class OSMIngester:
@@ -28,7 +35,7 @@ class OSMIngester:
     def __init__(self, bbox: tuple[float, float, float, float]):
         """Initialize with bbox as (north, south, east, west)."""
         self.north, self.south, self.east, self.west = bbox
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        self.cache_dir = _get_cache_dir()
     
     def _try_osmnx_import(self):
         """Try to import osmnx, return None if unavailable."""
@@ -48,7 +55,7 @@ class OSMIngester:
             return existing
         
         ox = self._try_osmnx_import()
-        roads_cache = CACHE_DIR / "roads.gpkg"
+        roads_cache = self.cache_dir / "roads.gpkg"
         
         if roads_cache.exists():
             logger.info("Loading roads from cache")
@@ -177,7 +184,7 @@ class OSMIngester:
                 roads[idx]["name"] = f"Simulated Underpass {idx}"
         
         gdf = gpd.GeoDataFrame(roads, crs="EPSG:4326")
-        gdf.to_file(CACHE_DIR / "roads.gpkg", driver="GPKG")
+        gdf.to_file(self.cache_dir / "roads.gpkg", driver="GPKG")
         return gdf
     
     def ingest_buildings(self, session: Session) -> int:
@@ -188,7 +195,7 @@ class OSMIngester:
             return existing
         
         ox = self._try_osmnx_import()
-        buildings_cache = CACHE_DIR / "buildings.gpkg"
+        buildings_cache = self.cache_dir / "buildings.gpkg"
         
         if buildings_cache.exists():
             gdf = gpd.read_file(buildings_cache)
@@ -283,7 +290,7 @@ class OSMIngester:
             })
         
         gdf = gpd.GeoDataFrame(buildings, crs="EPSG:4326")
-        gdf.to_file(CACHE_DIR / "buildings.gpkg", driver="GPKG")
+        gdf.to_file(self.cache_dir / "buildings.gpkg", driver="GPKG")
         return gdf
     
     def ingest_waterways(self, session: Session) -> int:
@@ -293,7 +300,7 @@ class OSMIngester:
             return existing
         
         ox = self._try_osmnx_import()
-        ww_cache = CACHE_DIR / "waterways.gpkg"
+        ww_cache = self.cache_dir / "waterways.gpkg"
         
         if ww_cache.exists():
             gdf = gpd.read_file(ww_cache)
@@ -425,11 +432,11 @@ class OSMIngester:
                 G.add_edge(end, start, **G.edges[start, end])
         
         # Save to cache
-        graph_path = CACHE_DIR / "road_graph.pkl"
+        graph_path = self.cache_dir / "road_graph.pkl"
         with open(graph_path, "wb") as f:
             pickle.dump(G, f)
         
-        graphml_path = CACHE_DIR / "road_graph.graphml"
+        graphml_path = self.cache_dir / "road_graph.graphml"
         try:
             # GraphML requires string node labels
             G_str = nx.relabel_nodes(G, {n: f"{n[0]:.6f},{n[1]:.6f}" for n in G.nodes()})

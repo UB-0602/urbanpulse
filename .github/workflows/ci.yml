@@ -20,7 +20,7 @@ jobs:
           pip install -r backend/requirements.txt
       - name: Run pytest
         working-directory: backend
-        run: pytest -v
+        run: python -m pytest -v
       - name: Run E2E script (in-process)
         run: python scripts/run_e2e.py
 
