@@ -20,7 +20,7 @@ const App: React.FC = () => {
     useAppStore();
 
   return (
-    <div className={`h-screen w-screen flex flex-col ${darkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
+    <div className={`h-[100dvh] w-screen flex flex-col overflow-hidden ${darkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
       <Controllers />
       <Toaster />
       {/* Top Bar */}

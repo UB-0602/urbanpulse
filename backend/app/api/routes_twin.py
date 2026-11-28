@@ -123,6 +123,67 @@ def _fallback_roads_geojson() -> list[dict]:
     return feats
 
 
+def _fallback_buildings_geojson() -> list[dict]:
+    """Generate simulated extruded building footprints inside grid blocks when DB is offline."""
+    north, south, east, west = settings.bbox_tuple
+    n = 8
+    lat_step = (north - south) / (n - 1)
+    lon_step = (east - west) / (n - 1)
+    feats = []
+    for r in range(n - 1):
+        for c in range(n - 1):
+            for b in range(3):
+                base_lat = south + r * lat_step + lat_step * (0.14 + b * 0.25)
+                base_lon = west + c * lon_step + lon_step * (0.15 + ((r + b) % 2) * 0.35)
+                w = lon_step * 0.28
+                h = lat_step * 0.18
+                height_m = float(9 + ((r * 7 + c * 5 + b * 3) % 18))
+                feats.append({
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [[
+                            [base_lon, base_lat],
+                            [base_lon + w, base_lat],
+                            [base_lon + w, base_lat + h],
+                            [base_lon, base_lat + h],
+                            [base_lon, base_lat],
+                        ]],
+                    },
+                    "properties": {
+                        "id": f"sim_bldg_{r}_{c}_{b}",
+                        "height_m": height_m,
+                        "levels": round(height_m / 3),
+                        "data_source": "simulated",
+                    },
+                })
+    return feats
+
+
+def _fallback_waterways_geojson() -> list[dict]:
+    """Generate simulated Kanh River / drainage nalla geometry when DB is offline."""
+    north, south, east, west = settings.bbox_tuple
+    mid_lat = (north + south) / 2
+    return [{
+        "type": "Feature",
+        "geometry": {
+            "type": "LineString",
+            "coordinates": [
+                [west, mid_lat - 0.004],
+                [west + (east - west) * 0.35, mid_lat],
+                [west + (east - west) * 0.70, mid_lat + 0.003],
+                [east, mid_lat + 0.006],
+            ],
+        },
+        "properties": {
+            "id": "sim_ww_1",
+            "name": "Kanh River / Nalla (Simulated)",
+            "waterway_type": "stream",
+            "data_source": "simulated",
+        },
+    }]
+
+
 @router.get("/city")
 def get_city_data(
     layers: str = Query(default="roads,buildings,waterways", description="Comma-separated layers to include"),
@@ -158,7 +219,7 @@ def get_city_data(
         buildings = _safe_query_all(db, Building)
         result["buildings"] = {
             "type": "FeatureCollection",
-            "features": [_feature_from_building(b) for b in buildings] if buildings else [],
+            "features": _fallback_buildings_geojson() if buildings is None else [_feature_from_building(b) for b in buildings],
         }
     else:
         result["buildings"] = {"type": "FeatureCollection", "features": []}
@@ -167,7 +228,7 @@ def get_city_data(
         waterways = _safe_query_all(db, Waterway)
         result["waterways"] = {
             "type": "FeatureCollection",
-            "features": [_feature_from_waterway(w) for w in waterways] if waterways else [],
+            "features": _fallback_waterways_geojson() if waterways is None else [_feature_from_waterway(w) for w in waterways],
         }
     else:
         result["waterways"] = {"type": "FeatureCollection", "features": []}

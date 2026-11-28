@@ -49,7 +49,7 @@ export const MapHud: React.FC = () => {
       <div
         role="group"
         aria-label="Forecast playback"
-        className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-lg text-xs"
+        className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 max-w-[calc(100%-1rem)] flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-lg text-xs"
       >
         <button
           type="button"
@@ -82,7 +82,17 @@ export const MapHud: React.FC = () => {
           title="Re-run automatically when inputs change (L)"
           className={`px-2.5 py-1 rounded-full font-semibold border transition-colors ${liveMode ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
         >
-          {liveMode ? '● Live update on' : 'Live update'}
+          {liveMode ? (
+            <>
+              <span className="sm:hidden">● Live</span>
+              <span className="hidden sm:inline">● Live update on</span>
+            </>
+          ) : (
+            <>
+              <span className="sm:hidden">Live</span>
+              <span className="hidden sm:inline">Live update</span>
+            </>
+          )}
         </button>
       </div>
     </>

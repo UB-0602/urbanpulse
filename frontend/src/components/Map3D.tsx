@@ -213,15 +213,15 @@ export const Map3D: React.FC<Map3DProps> = ({ darkMode }) => {
             'line-width': [
               'match',
               ['get', 'road_type'],
-              'motorway', 6,
-              'trunk', 5,
-              'primary', 4,
-              'secondary', 3,
-              'tertiary', 2.5,
-              'residential', 2,
-              1.5,
+              'motorway', 7,
+              'trunk', 6,
+              'primary', 5,
+              'secondary', 3.8,
+              'tertiary', 3,
+              'residential', 2.5,
+              2,
             ],
-            'line-opacity': 0.85,
+            'line-opacity': 0.95,
           },
           layout: {
             'line-cap': 'round',
@@ -318,29 +318,38 @@ export const Map3D: React.FC<Map3DProps> = ({ darkMode }) => {
         type: 'geojson',
         data: overlayData,
       });
-      m.addLayer({
-        id: 'flood-overlay-fill',
-        type: 'fill',
-        source: 'flood-overlay',
-        paint: {
-          'fill-color': [
-            'interpolate',
-            ['linear'],
-            ['get', 'depth_cm'],
-            5, '#60a5fa',
-            20, '#3b82f6',
-            40, '#1d4ed8',
-          ],
-          'fill-opacity': [
-            'interpolate',
-            ['linear'],
-            ['get', 'depth_cm'],
-            5, 0.28,
-            30, 0.52,
-            60, 0.72,
-          ],
+      // Insert flood water BELOW road grid & 3D buildings so streets stay visible on top
+      const beforeLayer = m.getLayer('roads-line-casing')
+        ? 'roads-line-casing'
+        : m.getLayer('buildings-3d')
+          ? 'buildings-3d'
+          : undefined;
+      m.addLayer(
+        {
+          id: 'flood-overlay-fill',
+          type: 'fill',
+          source: 'flood-overlay',
+          paint: {
+            'fill-color': [
+              'interpolate',
+              ['linear'],
+              ['get', 'depth_cm'],
+              10, '#60a5fa',
+              25, '#3b82f6',
+              45, '#1d4ed8',
+            ],
+            'fill-opacity': [
+              'interpolate',
+              ['linear'],
+              ['get', 'depth_cm'],
+              10, 0.24,
+              30, 0.40,
+              60, 0.56,
+            ],
+          },
         },
-      });
+        beforeLayer,
+      );
     }
 
     // Update road features with flood + traffic status

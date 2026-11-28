@@ -81,17 +81,19 @@ class FloodPredictor:
         hourly_runoff = compute_hourly_runoff_grid(rain_mm_per_hr, self.cn_grid)
 
         rows, cols = self.dem.shape
-        # Effective upstream contributing factor (capped to keep urban ponding realistic)
-        acc_factor = 1.0 + np.log1p(self.flow_acc) * 1.8
-        sink_boost = np.where(self.is_sink, 1.75, 1.0)
-        low_boost = 1.0 + np.clip(self.elev_drop / 2.0, 0.0, 1.5)
+        # Ponding concentrates in drainage channels, depressions, and sinks; high ridges shed water
+        in_channel = (self.flow_acc >= 4.0) | self.is_sink | (self.elev_drop >= 0.30)
+        retention = np.where(in_channel, 1.0, 0.25)
+        acc_factor = (0.75 + np.log1p(np.minimum(self.flow_acc, 40.0)) * 1.15) * retention
+        sink_boost = np.where(self.is_sink, 1.8, 1.0)
+        low_boost = 1.0 + np.clip(self.elev_drop / 1.5, 0.0, 1.6)
 
         ponding_mm = np.zeros((rows, cols), dtype=np.float64)
         hourly_road_impacts: list[list[dict]] = []
         hourly_overlays: list[dict] = []
 
         for hour_idx, runoff_mm in enumerate(hourly_runoff):
-            # Accumulate excess runoff above drainage capacity; allow partial drainage of standing water
+            # Accumulate excess runoff in low-lying cells above drainage capacity
             net_inflow_mm = runoff_mm * acc_factor * sink_boost * low_boost - drain_capacity_mm_hr
             ponding_mm = np.maximum(0.0, ponding_mm + net_inflow_mm)
             # Slow natural recession when rain stops
@@ -183,9 +185,9 @@ class FloodPredictor:
         return max_depth, max_drop
 
     def _build_overlay_geojson(self, depth_cm_grid: np.ndarray, hour_idx: int) -> dict:
-        """Downsample flooded cells (>= 5 cm) into GeoJSON polygons for MapLibre."""
+        """Downsample ponded cells (>= 10 cm) into finer GeoJSON polygons for MapLibre."""
         rows, cols = depth_cm_grid.shape
-        step = max(1, min(rows, cols) // 25)  # ~25x25 coarse overlay grid for fast rendering
+        step = max(1, min(rows, cols) // 36)  # ~36x36 grid for distinct ponding pockets
         features = []
 
         lat_step = (self.north - self.south) / rows
@@ -194,8 +196,9 @@ class FloodPredictor:
         for r in range(0, rows, step):
             for c in range(0, cols, step):
                 patch = depth_cm_grid[r : r + step, c : c + step]
+                mean_d = float(patch.mean())
                 max_d = float(patch.max())
-                if max_d < 5.0:
+                if max_d < 10.0 or mean_d < 6.0:
                     continue
 
                 lat_top = self.north - r * lat_step
