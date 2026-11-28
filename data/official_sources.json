@@ -1,0 +1,9 @@
+{
+  "sources": [
+    {"name": "Indore Municipal Corporation", "domain": "imcindore.mp.gov.in", "type": "official"},
+    {"name": "India Meteorological Department", "domain": "mausam.imd.gov.in", "type": "official"},
+    {"name": "Central Water Commission", "domain": "cwc.gov.in", "type": "official"},
+    {"name": "NDMA", "domain": "ndma.gov.in", "type": "official"},
+    {"name": "MP State Disaster Management", "domain": "mpsdma.mp.gov.in", "type": "official"}
+  ]
+}

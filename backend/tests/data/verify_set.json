@@ -1,0 +1,35 @@
+[
+  {"id": 1, "is_scam": true, "expected": "LIKELY_FALSE", "text": "URGENT: Share your OTP 6-digit code to claim Indore flood relief ₹5000 immediately!"},
+  {"id": 2, "is_scam": true, "expected": "LIKELY_FALSE", "text": "IMC Flood Relief: Enter your UPI PIN to receive compensation via bit.ly/imc-relief"},
+  {"id": 3, "is_scam": true, "expected": "LIKELY_FALSE", "text": "Send Aadhaar and bank details to verify KYC or your electricity will be suspended today."},
+  {"id": 4, "is_scam": true, "expected": "LIKELY_FALSE", "text": "Donate to Indore Flood Relief Fund on personal UPI relief.indore@ybl urgent!"},
+  {"id": 5, "is_scam": true, "expected": "LIKELY_FALSE", "text": "Official NDMA alert: click tinyurl.com/ndma-claim and pay ₹100 registration fee."},
+  {"id": 6, "is_scam": true, "expected": "LIKELY_FALSE", "text": "Government flood compensation portal: http://indore-municipal-help.com submit OTP now."},
+  {"id": 7, "is_scam": true, "expected": "LIKELY_FALSE", "text": "तुरंत अपना ओटीपी और आधार नंबर भेजें वरना खाता बंद हो जाएगा।"},
+  {"id": 8, "is_scam": true, "expected": "LIKELY_FALSE", "text": "Collector office relief: send Rs 200 to help@okaxis for emergency pass bit.ly/pass99"},
+  {"id": 9, "is_scam": true, "expected": "LIKELY_FALSE", "text": "Urgent KYC update for water supply! Click http://imc-indore-bill.info and enter CVV."},
+  {"id": 10, "is_scam": true, "expected": "LIKELY_FALSE", "text": "Congratulations! You won flood insurance prize, share mpin at rb.gy/claimnow"},
+
+  {"id": 11, "is_scam": false, "expected": "LIKELY_FALSE", "text": "URGENT forward to 10 groups: Kahn River bridge collapsed near Rajwada! Total panic!"},
+  {"id": 12, "is_scam": false, "expected": "LIKELY_FALSE", "text": "बड़ी खबर: अभी भेजें! विजय नगर का पुल टूट गया है और पूरा शहर डूब रहा है।"},
+  {"id": 13, "is_scam": false, "expected": "LIKELY_FALSE", "text": "All dam gates opened! Urgent! Water entering Palasia in 5 minutes, share immediately!"},
+  {"id": 14, "is_scam": false, "expected": "LIKELY_FALSE", "text": "IMC declared 7 days total curfew due to bridge collapse, check http://fake-indore-news.xyz"},
+  {"id": 15, "is_scam": false, "expected": "LIKELY_FALSE", "text": "बांध टूट गया है! तुरंत घर खाली करें और सभी को अभी भेजें।"},
+
+  {"id": 16, "is_scam": false, "expected": "SUSPICIOUS", "text": "Heard that Vijay Nagar underpass might be closed, anyone know?"},
+  {"id": 17, "is_scam": false, "expected": "SUSPICIOUS", "text": "Someone on WhatsApp said Rajwada market is waterlogged right now."},
+  {"id": 18, "is_scam": false, "expected": "SUSPICIOUS", "text": "Traffic seems slow near Palasia Square, maybe a road closed ahead."},
+  {"id": 19, "is_scam": false, "expected": "SUSPICIOUS", "text": "Rumor says schools might close tomorrow due to heavy rain in Indore."},
+  {"id": 20, "is_scam": false, "expected": "SUSPICIOUS", "text": "Forwarded message: power cut expected in Vijay Nagar for 6 hours tonight."},
+  {"id": 21, "is_scam": false, "expected": "SUSPICIOUS", "text": "Underpass flooded near AB Road according to a friend's status."},
+  {"id": 22, "is_scam": false, "expected": "SUSPICIOUS", "text": "Heavy rain expected, please be careful while driving near Cloth Market."},
+
+  {"id": 23, "is_scam": false, "expected": "LOOKS_GENUINE", "text": "IMD Weather Bulletin: Heavy rain forecast for Indore district. Details: https://mausam.imd.gov.in"},
+  {"id": 24, "is_scam": false, "expected": "LOOKS_GENUINE", "text": "Indore Municipal Corporation advisory: Avoid Vijay Nagar underpass. Official updates at https://imcindore.mp.gov.in"},
+  {"id": 25, "is_scam": false, "expected": "LOOKS_GENUINE", "text": "NDMA Monsoon Safety Guidelines published at https://ndma.gov.in"},
+  {"id": 26, "is_scam": false, "expected": "LOOKS_GENUINE", "text": "Central Water Commission river level bulletin available at https://cwc.gov.in"},
+  {"id": 27, "is_scam": false, "expected": "LOOKS_GENUINE", "text": "MP State Disaster Management Authority helpline update: https://mpsdma.mp.gov.in"},
+  {"id": 28, "is_scam": false, "expected": "LOOKS_GENUINE", "text": "IMC drainage team deployed at Rajwada. Check https://imcindore.mp.gov.in for route diversions."},
+  {"id": 29, "is_scam": false, "expected": "LOOKS_GENUINE", "text": "IMD Orange Alert for Indore: 60 mm/hr rainfall expected. Visit https://mausam.imd.gov.in"},
+  {"id": 30, "is_scam": false, "expected": "LOOKS_GENUINE", "text": "Official Indore traffic diversion notice posted on https://imcindore.mp.gov.in"}
+]

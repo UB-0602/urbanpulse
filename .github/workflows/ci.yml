@@ -1,0 +1,39 @@
+name: UrbanPulse CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install GDAL & Python dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y gdal-bin libgdal-dev libpq-dev
+          pip install -r backend/requirements.txt
+      - name: Run pytest
+        working-directory: backend
+        run: pytest -v
+      - name: Run E2E script (in-process)
+        run: python scripts/run_e2e.py
+
+  frontend-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install & Build & Test
+        working-directory: frontend
+        run: |
+          npm install
+          npm run build
+          npm test
