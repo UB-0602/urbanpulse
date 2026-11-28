@@ -20,11 +20,14 @@ def _publish_to_redis_if_available(channel: str, payload: dict) -> None:
     try:
         import redis
 
-        client = redis.Redis(
-            host=settings.redis_host,
-            port=settings.redis_port,
-            socket_connect_timeout=0.5,
-        )
+        if settings.redis_url:
+            client = redis.from_url(settings.redis_url, socket_connect_timeout=0.5)
+        else:
+            client = redis.Redis(
+                host=settings.redis_host,
+                port=settings.redis_port,
+                socket_connect_timeout=0.5,
+            )
         client.publish(channel, json.dumps(payload))
     except Exception:
         # Redis is optional during unit tests / offline mode

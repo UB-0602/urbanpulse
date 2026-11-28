@@ -8,7 +8,8 @@ from typing import Optional
 class Settings(BaseSettings):
     """UrbanPulse configuration. All values come from .env or environment."""
     
-    # Database
+    # Database (supports either full DATABASE_URL or individual POSTGRES_* vars)
+    database_url_override: Optional[str] = Field(default=None, validation_alias="DATABASE_URL")
     postgres_host: str = "db"
     postgres_port: int = 5432
     postgres_db: str = "urbanpulse"
@@ -16,6 +17,7 @@ class Settings(BaseSettings):
     postgres_password: str = "changeme"
     
     # Redis
+    redis_url: Optional[str] = Field(default=None, validation_alias="REDIS_URL")
     redis_host: str = "redis"
     redis_port: int = 6379
     
@@ -38,6 +40,11 @@ class Settings(BaseSettings):
     
     @property
     def database_url(self) -> str:
+        if self.database_url_override:
+            url = self.database_url_override
+            if url.startswith("postgres://"):
+                url = url.replace("postgres://", "postgresql://", 1)
+            return url
         return f"postgresql://{self.postgres_user}:{self.postgres_password}@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
     
     @property

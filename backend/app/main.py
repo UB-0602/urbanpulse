@@ -32,8 +32,11 @@ async def lifespan(app: FastAPI):
     logger.info("UrbanPulse starting up...")
     logger.info(f"Data mode: {settings.data_mode}")
     logger.info(f"Bounding box: {settings.bbox_tuple}")
-    init_db()
-    logger.info("Database initialized")
+    try:
+        init_db()
+        logger.info("Database initialized")
+    except Exception as exc:
+        logger.warning(f"Database init skipped/unavailable ({exc}); running with in-memory/simulated fallback")
     yield
     logger.info("UrbanPulse shutting down...")
 

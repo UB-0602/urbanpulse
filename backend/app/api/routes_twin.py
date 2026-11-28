@@ -78,6 +78,51 @@ def _feature_from_waterway(ww: Waterway) -> dict:
     }
 
 
+def _safe_query_all(db: Session, model):
+    """Query all rows or return None if database is unreachable."""
+    try:
+        return db.query(model).all()
+    except Exception as exc:
+        logger.warning("Database query skipped (%s); using simulated fallback.", exc)
+        return None
+
+
+def _safe_count(db: Session, model) -> int:
+    try:
+        return db.query(model).count()
+    except Exception:
+        return 0
+
+
+def _fallback_roads_geojson() -> list[dict]:
+    from app.services.traffic.graph import build_fallback_graph
+
+    G = build_fallback_graph()
+    seen: set[str] = set()
+    feats = []
+    for u, v, data in G.edges(data=True):
+        sid = data.get("segment_id")
+        if not sid or sid in seen:
+            continue
+        seen.add(sid)
+        feats.append({
+            "type": "Feature",
+            "geometry": {"type": "LineString", "coordinates": [[u[0], u[1]], [v[0], v[1]]]},
+            "properties": {
+                "id": sid,
+                "segment_id": sid,
+                "name": data.get("name"),
+                "road_type": data.get("road_type", "secondary"),
+                "lanes": data.get("lanes", 2),
+                "speed_limit_kmh": data.get("speed_limit_kmh", 40.0),
+                "length_m": data.get("length_m", 100.0),
+                "is_underpass": bool(data.get("is_underpass", False)),
+                "data_source": "simulated",
+            },
+        })
+    return feats
+
+
 @router.get("/city")
 def get_city_data(
     layers: str = Query(default="roads,buildings,waterways", description="Comma-separated layers to include"),
@@ -97,28 +142,32 @@ def get_city_data(
     }
     
     if "roads" in layer_list:
-        roads = db.query(RoadSegment).all()
-        result["roads"] = {
-            "type": "FeatureCollection",
-            "features": [_feature_from_road(r) for r in roads],
-        }
+        roads = _safe_query_all(db, RoadSegment)
+        if roads is None:
+            result["roads"] = {"type": "FeatureCollection", "features": _fallback_roads_geojson()}
+            result["data_source_type"] = "SIMULATED"
+        else:
+            result["roads"] = {
+                "type": "FeatureCollection",
+                "features": [_feature_from_road(r) for r in roads],
+            }
     else:
         result["roads"] = {"type": "FeatureCollection", "features": []}
     
     if "buildings" in layer_list:
-        buildings = db.query(Building).all()
+        buildings = _safe_query_all(db, Building)
         result["buildings"] = {
             "type": "FeatureCollection",
-            "features": [_feature_from_building(b) for b in buildings],
+            "features": [_feature_from_building(b) for b in buildings] if buildings else [],
         }
     else:
         result["buildings"] = {"type": "FeatureCollection", "features": []}
     
     if "waterways" in layer_list:
-        waterways = db.query(Waterway).all()
+        waterways = _safe_query_all(db, Waterway)
         result["waterways"] = {
             "type": "FeatureCollection",
-            "features": [_feature_from_waterway(w) for w in waterways],
+            "features": [_feature_from_waterway(w) for w in waterways] if waterways else [],
         }
     else:
         result["waterways"] = {"type": "FeatureCollection", "features": []}
@@ -129,11 +178,12 @@ def get_city_data(
 @router.get("/roads")
 def get_roads(db: Session = Depends(get_db)) -> dict:
     """Get road segments as a GeoJSON FeatureCollection."""
-    roads = db.query(RoadSegment).all()
+    roads = _safe_query_all(db, RoadSegment)
+    features = _fallback_roads_geojson() if roads is None else [_feature_from_road(r) for r in roads]
     return {
         "type": "FeatureCollection",
-        "features": [_feature_from_road(r) for r in roads],
-        "data_source_type": settings.data_mode.upper(),
+        "features": features,
+        "data_source_type": "SIMULATED" if roads is None else settings.data_mode.upper(),
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "model_version": MODEL_VERSION,
     }
@@ -142,10 +192,10 @@ def get_roads(db: Session = Depends(get_db)) -> dict:
 @router.get("/buildings")
 def get_buildings(db: Session = Depends(get_db)) -> dict:
     """Get buildings as a GeoJSON FeatureCollection."""
-    buildings = db.query(Building).all()
+    buildings = _safe_query_all(db, Building)
     return {
         "type": "FeatureCollection",
-        "features": [_feature_from_building(b) for b in buildings],
+        "features": [_feature_from_building(b) for b in buildings] if buildings else [],
         "data_source_type": settings.data_mode.upper(),
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "model_version": MODEL_VERSION,
@@ -156,10 +206,10 @@ def get_buildings(db: Session = Depends(get_db)) -> dict:
 def get_stats(db: Session = Depends(get_db)) -> dict:
     """Get statistics about the ingested city data."""
     return {
-        "total_roads": db.query(RoadSegment).count(),
-        "total_buildings": db.query(Building).count(),
-        "total_waterways": db.query(Waterway).count(),
-        "total_drains": db.query(DrainageFeature).count(),
+        "total_roads": _safe_count(db, RoadSegment),
+        "total_buildings": _safe_count(db, Building),
+        "total_waterways": _safe_count(db, Waterway),
+        "total_drains": _safe_count(db, DrainageFeature),
         "bbox": {
             "min_lat": settings.bbox_min_lat,
             "min_lon": settings.bbox_min_lon,
